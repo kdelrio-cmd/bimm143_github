@@ -199,7 +199,7 @@ analyze_proteins(c("4AKE", "1AKE", "1E4Y"))
       Note: Accessing on-line PDB file
 
     Warning in get.pdb(file, path = tempdir(), verbose = FALSE):
-    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//RtmpEaB8Gu/4AKE.pdb exists.
+    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//Rtmpxm3sIb/4AKE.pdb exists.
     Skipping download
 
 ![](class-06-homework_files/figure-commonmark/unnamed-chunk-14-1.png)
@@ -207,7 +207,7 @@ analyze_proteins(c("4AKE", "1AKE", "1E4Y"))
       Note: Accessing on-line PDB file
 
     Warning in get.pdb(file, path = tempdir(), verbose = FALSE):
-    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//RtmpEaB8Gu/1AKE.pdb exists.
+    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//Rtmpxm3sIb/1AKE.pdb exists.
     Skipping download
 
        PDB has ALT records, taking A only, rm.alt=TRUE
@@ -217,7 +217,7 @@ analyze_proteins(c("4AKE", "1AKE", "1E4Y"))
       Note: Accessing on-line PDB file
 
     Warning in get.pdb(file, path = tempdir(), verbose = FALSE):
-    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//RtmpEaB8Gu/1E4Y.pdb exists.
+    /var/folders/bv/r9lt0qqs4bx3f69dfrbxnz5r0000gn/T//Rtmpxm3sIb/1E4Y.pdb exists.
     Skipping download
 
 ![](class-06-homework_files/figure-commonmark/unnamed-chunk-14-3.png)
