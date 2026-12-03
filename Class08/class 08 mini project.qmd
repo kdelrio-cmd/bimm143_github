@@ -1,0 +1,284 @@
+---
+title: "Class 08"
+format: pdf
+author: "Khaliany Del Rio"
+---
+
+
+## Background 
+
+The goal of this mini-project is for you to explore a complete analysis using the unsupervised learning techniques covered in class. You’ll extend what you’ve learned by combining PCA as a preprocessing step to clustering using data that consist of measurements of cell nuclei of human breast masses. This expands on our UK food and RNA-Seq analysis from last day.
+
+
+
+## Data Import
+
+The data is made avalible as a CSV file for download. We can read this with the `read.csv()` funtion:
+
+```{r}
+wisc.df <-read.csv("https://bioboot.github.io/bimm143_S20/class-material/WisconsinCancer.csv", row.names=1)
+wisc.df
+```
+
+
+```{r}
+## We can use -1 here to remove the first column
+wisc.data <- wisc.df[,-1]
+```
+
+
+Setup a separate new vector called diagnosis that contains the data from the diagnosis column of the original dataset. We will store this as a factor (useful for plotting) and use this later to check our results.
+
+```{r}
+# Create diagnosis vector for later 
+diagnosis <- as.factor(wisc.df$diagnosis) 
+```
+
+>Q1.How many observations are in this dataset
+
+```{r}
+nrow(wisc.data)
+```
+
+>Q2. How many of the observations have a malignant diagnosis?
+
+```{r}
+sum(diagnosis=="M")
+```
+
+>Q3. How many variables/features in the data are suffixed with `_mean`?
+
+```{r}
+length(grep("_mean$",colnames(wisc.data)))
+```
+
+## Principle Componet Analysis (PCA)
+
+Before we do any analysis like PCA we most likely want to "scale" our data so certain columns with large ranges of values do not donminate just because of their units i.e. we set `scale=TRUE`
+
+
+```{r}
+wisc.pr <- prcomp(wisc.data, scale=TRUE)
+```
+
+Summary of results - i.e. how well are our PCs doing in terms of the variance they capture
+
+```{r}
+summary(wisc.pr)
+```
+
+>Q4.  From your results, what proportion of the original variance is captured by the first principal component (PC1)?
+
+0.4427
+
+
+>Q5. How many principal components (PCs) are required to describe at least 70% of the original variance in the data?
+
+```{r}
+unname(which(summary(wisc.pr)$importance[3, ]>=0.7)[1])
+```
+
+
+>Q6.How many principal components (PCs) are required to describe at least 90% of the original variance in the data?
+
+```{r}
+unname(which(summary(wisc.pr)$importance[3, ]>=0.9)[1])
+
+```
+
+Create a biplot of the wisc.pr using the biplot() function.
+
+```{r}
+biplot(wisc.pr)
+```
+
+>Q7. What stands out to you about this plot? Is it easy or difficult to understand? Why?
+
+Difficult to understand because everything is clomp up and not organized. I cant see anything
+
+lets generate a more standard scatter plot of each observation along principal components 1 and 2 (i.e. a plot of PC1 vs PC2 available as the first two columns of wisc.pr$x) and color the points by the diagnosis (available in the diagnosis vector you created earlier).
+
+```{r}
+library(ggplot2)
+
+ggplot(wisc.pr$x)+
+  aes(PC1,PC2,col=diagnosis)+
+  geom_point()
+```
+>Q8.Generate a similar plot for principal components 1 and 3. What do you notice about these plots?
+
+the plots indicate that principal component 1 is capturing a separation of malignant (turquoise) from benign (red) samples
+
+```{r}
+ggplot(wisc.pr$x)+
+  aes(PC1,PC3,col=diagnosis)+
+  geom_point()
+```
+
+Calculate the variance of each principal component by squaring the sdev component of wisc.pr (i.e. wisc.pr$sdev^2). Save the result as an object called pr.var.
+
+```{r}
+pr.var <-wisc.pr
+head(pr.var)
+```
+
+Calculate the variance explained by each principal component by dividing by the total variance explained of all principal components. Assign this to a variable called pve and create a plot of variance explained for each principal component.
+
+```{r}
+pve <-wisc.pr$sdev^2 /sum(wisc.pr$sdev^2)
+
+```
+
+```{r}
+# Plot variance explained for each principal component
+plot(c(1,pve), xlab = "Principal Component", 
+     ylab = "Proportion of Variance Explained", 
+     ylim = c(0, 1), type = "o")
+```
+
+```{r}
+# Alternative scree plot of the same data, note data driven y-axis
+barplot(pve, ylab = "Percent of Variance Explained",
+     names.arg=paste0("PC",1:length(pve)), las=2, axes = FALSE)
+axis(2, at=pve, labels=round(pve,2)*100 )
+```
+
+>Q9. For the first principal component, what is the component of the loading vector (i.e. wisc.pr$rotation[,1]) for the feature concave.points_mean? This tells us how much this original feature contributes to the first PC. Are there any features with larger contributions than this one?
+
+The first code shows how much `concave.points_mean` contributes to PC1. The second code ranks all features from biggest to smallest contribution. Features above it contribute more to PC1. 
+
+```{r}
+wisc.pr$rotation["concave.points_mean", 1]
+```
+
+```{r}
+sort(abs(wisc.pr$rotation[, 1]), decreasing = TRUE)
+```
+
+## Hierarchical clustering
+
+The goal of this section is to do hierarchical clustering of the original datato see if there is any obvious grouping into malignant and benign clusters.
+
+```{r}
+#First scFirst scale the wisc.data data and assign the result to data.scaled
+data.scaled <- scale(wisc.data)
+
+```
+
+```{r}
+#Next, calculate the (Euclidean) distances between all pairs of observations in the new scaled dataset and assign the result to data.dist.
+data.dist <- dist(data.scaled)
+```
+
+```{r}
+#Create a hierarchical clustering model using complete linkage. Manually specify the method argument to hclust() and assign the results to wisc.hclust.
+wisc.hclust <- hclust(data.dist, method="complete")
+
+```
+
+>Q10. Using the plot() and abline() functions, what is the height at which the clustering model has 4 clusters?
+
+```{r}
+plot(wisc.hclust)
+abline(h= 19, col="red", lty=2)
+```
+
+Let’s see how well the clustering separates malignant from benign samples.
+
+```{r}
+wisc.hclust.clusters <- cutree(wisc.hclust, k=4)
+```
+
+```{r}
+table(wisc.hclust.clusters, diagnosis)
+```
+
+>Q11. OPTIONAL: Can you find a better cluster vs diagnoses match by cutting into a different number of clusters between 2 and 6? How do you judge the quality of your result in each case?
+
+optional
+
+>Q12. Which method gives your favorite results for the same data.dist dataset? Explain your reasoning.
+
+I like ward.D2 the best because it groups similar data together and makes the clusters more organized 
+
+```{r}
+wisc.pr.hclust <- hclust(data.dist, method = "ward.D2")
+plot(wisc.pr.hclust)
+```
+
+## Combining methods
+
+```{r}
+grps <- cutree(wisc.pr.hclust, k=2)
+table(grps)
+```
+
+
+```{r}
+ggplot(wisc.pr$x) +
+  aes(PC1, PC2) +
+  geom_point(col=grps)
+```
+```{r}
+wisc.pr.hclust.clusters <- cutree(wisc.pr.hclust, k=2)
+```
+
+>Q13. How well does the newly created `hclust` model with two clusters separate out the two “M” and “B” diagnoses?
+
+The model separates the two diagnoses pretty well. Cluster 1 mostly contains malignant (M) cases, with 179 M and 24 B. Cluster 2 mostly contains benign (B) cases, with 333 B and 33 M.
+
+```{r}
+table(wisc.pr.hclust.clusters, diagnosis)
+```
+
+>Q14. How well do the hierarchical clustering models you created in the previous sections (i.e. without first doing PCA) do in terms of separating the diagnoses? Again, use the `table()` function to compare the output of each model (`wisc.hclust.clusters` and `wisc.pr.hclust.clusters`) with the vector containing the actual diagnoses.
+
+The model without PCA separates the diagnoses well. Most malignant cases are in cluster 1, and most benign cases are in cluster 3. But clusters 2 and 4 have way less
+
+```{r}
+table(wisc.hclust.clusters, diagnosis)
+
+```
+
+## Sensitivity/Specificity
+
+Sensitivity refers to a test’s ability to correctly detect ill patients who do have the condition. In our example here the sensitivity is the total number of samples in the cluster identified as predominantly malignant (cancerous) divided by the total number of known malignant samples. In other words: TP/(TP+FN).
+
+Specificity relates to a test’s ability to correctly reject healthy patients without a condition. In our example specificity is the proportion of benign (not cancerous) samples in the cluster identified as predominantly benign that are known to be benign. In other words: TN/(TN+FP).
+
+>Q15. OPTIONAL: Which of your analysis procedures resulted in a clustering model with the best specificity? How about sensitivity?
+
+OPTIONAL
+
+## Prediction
+
+We will use the predict() function that will take our PCA model from before and new cancer cell data and project that data onto our PCA space.
+
+```{r}
+#url <- "new_samples.csv"
+url <- "https://tinyurl.com/new-samples-CSV"
+new <- read.csv(url)
+npc <- predict(wisc.pr, newdata=new)
+npc
+```
+
+```{r}
+plot(wisc.pr$x[,1:2], col=grps)
+points(npc[,1], npc[,2], col="blue", pch=16, cex=3)
+text(npc[,1], npc[,2], c(1,2), col="white")
+```
+
+>Q16.Which of these new patients should we prioritize for follow up based on your results?
+
+Patient 2 should be prioritized for follow-up because its position on the PCA plot is closer to the malignant cases which mean is more cancerous.
+
+```{r}
+sessionInfo()
+```
+
+
+
+
+
+
+
