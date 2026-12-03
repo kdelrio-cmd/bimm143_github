@@ -3,7 +3,7 @@ My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F2
 
 - Class 04: [Introduction to R]()
 - Class 05: [Data Viz with ggplot](https://github.com/kdelrio-cmd/bimm143_github/blob/main/Class%2005/class-05.pdf)
-- Class 06: [R functions](class06/class06)
+- Class 06: [R functions](Class06/class 06)
 - Class 07: [Machine learning for Bioinformatics]()
 - Class 08: [Unsupervised learning mini-project]()
 - Class 09: [Structural Bioinformatics pt.1 &2]()
