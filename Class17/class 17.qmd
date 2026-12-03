@@ -1,0 +1,39 @@
+---
+title: "class 17"
+format: pdf
+author: "Khaliany Del Rio"
+---
+
+> Q13: Read this file into R and determine the sample size for each genotype and their corresponding median expression levels for each of these genotypes.
+
+The sample sizes are 108 for A/A, 233 for A/G, and 121 for G/G (462 total). The median ORMDL3 expression levels are 31.25 for A/A, 25.06 for A/G, and 20.07 for G/G.
+
+```{r}
+expr <- read.table("https://bioboot.github.io/bggn213_W19/class-material/rs8067378_ENSG00000172057.6.txt")
+head(expr)
+```
+
+```{r}
+# Sample size per genotype
+table(expr$geno)
+
+# Median expression per genotype
+tapply(expr$exp, expr$geno, median)
+
+# Or get full summaries
+tapply(expr$exp, expr$geno, summary)
+```
+> Q14: Generate a boxplot with a box per genotype, what could you infer from the relative expression value between A/A and G/G displayed in this plot? Does the SNP effect the expression of ORMDL3?
+
+A/A has the highest gene expression (about 31), A/G is in the middle (about 25), and G/G has the lowest (about 20). The test shows that the difference between A/A and G/G is significant (p \< 2.2e-16). This means the SNP rs8067378 affects ORMDL3 expression, and having more G alleles is linked to lower gene expression.
+
+```{r}
+boxplot(exp ~ geno, data = expr, notch = TRUE,
+        xlab = "Genotype", ylab = "ORMDL3 expression")
+```
+
+```{r}
+wilcox.test(exp ~ geno, data = subset(expr, geno %in% c("A/A", "G/G")))
+
+```
+
