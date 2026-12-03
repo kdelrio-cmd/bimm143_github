@@ -1,0 +1,257 @@
+---
+title: "Class 09: Structural Bioinformatics (Pt. 1)"
+format: pdf 
+author: "Khaliany Del Rio"
+---
+
+## Background
+
+The [PDB database](https://www.rcsb.org/%22) is the main repository of biomolecular structure information. Lets have a look at the composition of this database:
+
+Visit PDB and click: Analyze > PDB Statistics > Experimental Method > Summary
+
+We can "scrape" data from this page with the **datapasta** package that we can install from CRAN `install.packages("datapasta")`
+
+Then "Addis > Pasta as data.frame":
+
+```{r, echo=FALSE}
+pdb <- data.frame(
+  stringsAsFactors = FALSE,
+       check.names = FALSE,
+           Molecular.Type = c("Protein (only)",
+                              "Protein/Oligosaccharide","Protein/NA",
+                              "Nucleic acid (only)","Other","Oligosaccharide (only)",
+                              "Total"),
+         `Xray.▼` = c(184731, 10716, 9341, 3216, 178, 11, 208193),
+                EM = c(25754, 4037, 7520, 347, 27, 1, 37686),
+               NMR = c(12904, 34, 288, 1599, 35, 6, 14866),
+       Integrative = c(365L, 8L, 27L, 3L, 4L, 0L, 407L),
+  Multiple.methods = c(232L, 11L, 8L, 15L, 0L, 1L, 267L),
+           Neutron = c(86L, 1L, 0L, 3L, 0L, 0L, 90L),
+             Other = c(32L, 0L, 0L, 1L, 0L, 4L, 37L),
+             Total = c(224104, 14807, 17184, 5184, 244, 23, 261546)
+       )
+```
+
+```{r}
+pdb
+```
+
+>Q1: What percentage of structures in the PDB are solved by X-Ray and Electron Microscopy.
+
+```{r}
+pdb$Total
+pdb$Xray
+pdb$EM
+
+(pdb$Xray[7]/pdb$Total[7]) *100
+(pdb$EM[7]/pdb$Total[7]) *100
+
+```
+
+>Q2: What proportion of structures in the PDB are protein?
+
+```{r}
+prot.ind <- pdb$Molecular.Type == "Protein (only)"
+pdb$Total[prot.ind]
+sum(pdb$Total[prot.ind]) / sum(pdb$Total)
+```
+
+> Q3: Type HIV in the PDB website search box on the home page and determine how many HIV-1 protease structures are in the current PDB?
+
+Skipped!!
+
+## The Mol-star viewer
+
+This viewer is embeded into many bioinformatics databases including the PDB and UniProt. the viewer is also accessible from its homepage: https://molstar.org/viewer/
+
+
+![The HIV-Pr dimer bound to a drug molecule (figure 1)](1OGHSG.png)
+
+![The HIV-Pr with water molecule(figure 2)](1HSG.png)
+
+![Molecular surface display showing binding site/inhibitor fit (figure 3)](1HSG_surface.png)
+
+The important role of water
+
+> Q4: Water molecules normally have 3 atoms. Why do we see just one atom per water molecule in this structure?
+
+We only see one atom because the hydrogen atoms are usually too small to be seen in X-ray structures. We mainly see the oxygen atom.
+
+> Q5: There is a critical “conserved” water molecule in the binding site. Can you identify this water molecule? What residue number does this water molecule have
+
+Water molecule is idx: 1608/ HOH 308 (In figure 2)
+
+
+> Q6: Generate and save a figure clearly showing the two distinct chains of HIV-protease along with the ligand. You might also consider showing the catalytic residues ASP 25 in each chain and the critical water (we recommend “Ball & Stick” for these side-chains). Add this figure to your Quarto document.
+
+Figure 3
+
+## Bio3D in R
+
+The **bio3d** package is for structure bioinformatics and allows us to read structural data and perform bioinformatics analysis all within R itself:
+
+```{r}
+library(bio3d)
+
+hiv <- read.pdb("1hsg")
+```
+
+```{r}
+hiv
+```
+
+```{r}
+head(hiv$atom)
+```
+
+```{r}
+pdbseq(hiv)
+```
+
+> Q7: How many amino acid residues are there in this pdb object? 
+
+> Q8: Name one of the two non-protein residues? 
+
+> Q9: How many protein chains are in this structure? 
+
+
+
+### Quick structure viz in R
+
+We can use the new **bio3d.view** package to more easliy view structure quickly in R:
+
+```{r}
+attributes(pdb)
+head(pdb$atom)
+
+```
+
+
+```{r}
+library(bio3dview)
+library(NGLVieweR)
+
+```
+
+
+```{r}
+#view.pdb(hiv)
+```
+
+## Predict the dynamics  of ADK
+
+```{r}
+adk <- read.pdb("6s36")
+m<- nma(adk)
+plot(m)
+```
+
+Also make a little molecular moview (trajectory) for viewing in Mol-star
+
+```{r}
+mktrj(m, file="adk_dynamics.pdb")
+```
+
+```{r}
+#view.nma(m)
+```
+
+> Q10. Which of the packages above is found only on BioConductor and not CRAN? 
+
+ma
+
+> Q11. Which of the above packages is not found on BioConductor or CRAN?
+
+bio3dview
+
+> Q12. True or False? Functions from the pak package can be used to install packages from GitHub and BitBucket? 
+
+True
+
+## Search and retrieve ADK structures
+
+
+```{r}
+library(bio3d)
+aa <- get.seq("1ake_A")
+```
+
+
+```{r}
+aa
+
+```
+
+> Q13. How many amino acids are in this sequence, i.e. how long is this sequence? 
+
+214
+
+```{r}
+hits <- NULL
+hits$pdb.id <- c('1AKE_A','6S36_A','6RZE_A','3HPR_A','1E4V_A','5EJE_A','1E4Y_A','3X2S_A','6HAP_A','6HAM_A','4K46_A','3GMT_A','4PZL_A')
+```
+
+```{r}
+# Download releated PDB files
+files <- get.pdb(hits$pdb.id, path="pdbs", split=TRUE, gzip=TRUE)
+```
+
+```{r}
+# Align releated PDBs
+pdbs <- pdbaln(files, fit = TRUE, exefile="msa")
+```
+
+## Annotate collected PDB structures
+
+```{r}
+# Vector containing PDB database codes
+ids <- basename.pdb(pdbs$id)
+
+anno <- pdb.annotate(ids)
+unique(anno$source)
+anno
+```
+
+```{r}
+# Perform PCA
+pc.xray <- pca(pdbs)
+plot(pc.xray)
+
+```
+
+```{r}
+# Calculate RMSD
+rd <- rmsd(pdbs)
+
+# Structure-based clustering
+hc.rd <- hclust(dist(rd))
+grps.rd <- cutree(hc.rd, k=3)
+
+plot(pc.xray, 1:2, col="grey50", bg=grps.rd, pch=21, cex=1)
+```
+
+## PCA visualization
+
+```{r}
+# Visualize first principal component
+pc1 <- mktrj(pc.xray, pc=1, file="pc_1.pdb")
+```
+
+```{r}
+#Plotting results with ggplot2
+library(ggplot2)
+library(ggrepel)
+
+df <- data.frame(PC1=pc.xray$z[,1], 
+                 PC2=pc.xray$z[,2], 
+                 col=as.factor(grps.rd),
+                 ids=ids)
+
+p <- ggplot(df) + 
+  aes(PC1, PC2, col=col, label=ids) +
+  geom_point(size=2) +
+  geom_text_repel(max.overlaps = 20) +
+  theme(legend.position = "none")
+p
+```
