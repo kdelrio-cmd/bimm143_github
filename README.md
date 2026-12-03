@@ -8,3 +8,6 @@ My classwork from [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F2
 - Class 08: [Unsupervised learning mini-project]()
 - Class 09: [Structural Bioinformatics pt.1 &2]()
 - Class 10: [Candy mini-project]()
+- Class 15: [Essential UNIX for bioinformatics]()
+- Class 16: [Analyzing sequencing data in the cloud]()
+- Class 17: [Genome informatics and high-throughput sequencing]()
